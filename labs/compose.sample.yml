@@ -1,0 +1,64 @@
+# Пример объединённого стенда курса (учебный шаблон).
+# Скопируйте в свой ~/sre-lab/deploy/ и адаптируйте.
+# Запуск:
+#   docker compose -f compose.sample.yml up -d
+
+services:
+  proxy:
+    image: traefik:v3.1
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [edge]
+
+  # Замените build на свой demo-api или используйте mock:
+  httpbin:
+    image: kennethreitz/httpbin
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.httpbin.rule=PathPrefix(`/api`)
+      - traefik.http.routers.httpbin.entrypoints=web
+      - traefik.http.services.httpbin.loadbalancer.server.port=80
+    networks: [edge]
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks: [edge]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks: [edge]
+
+  n8n:
+    image: n8nio/n8n:1.72.1
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Yekaterinburg
+      - N8N_ENCRYPTION_KEY=replace-with-long-random-string
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks: [edge]
+
+networks:
+  edge:
+
+volumes:
+  n8n_data:

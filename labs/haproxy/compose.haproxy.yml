@@ -1,0 +1,38 @@
+# Запуск из каталога labs/haproxy:
+#   docker compose -f compose.haproxy.yml up -d
+# Проверка:
+#   curl -s http://127.0.0.1:8080/
+#   curl -s -H "X-Canary: true" http://127.0.0.1:8080/
+# Stats: http://127.0.0.1:8404/stats
+
+services:
+  haproxy:
+    image: haproxy:2.9
+    ports:
+      - "8080:80"
+      - "8404:8404"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - app1
+      - app2
+      - app3
+    networks: [lbnet]
+
+  app1:
+    image: hashicorp/http-echo:1.0
+    command: ["-text=app1", "-listen=:8000"]
+    networks: [lbnet]
+
+  app2:
+    image: hashicorp/http-echo:1.0
+    command: ["-text=app2", "-listen=:8000"]
+    networks: [lbnet]
+
+  app3:
+    image: hashicorp/http-echo:1.0
+    command: ["-text=app3-canary", "-listen=:8000"]
+    networks: [lbnet]
+
+networks:
+  lbnet:
