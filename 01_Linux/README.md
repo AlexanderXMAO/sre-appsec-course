@@ -371,6 +371,28 @@ scp file user@host:/path/
 ssh user@host
 ssh-keygen -t ed25519 -C "sre-lab"
 ssh-copy-id user@host
+ssh-keygen -t ed25519 -C "sre-lab"
+
+Создаёт новую пару SSH-ключей алгоритма Ed25519.
+
+private key — обычно ~/.ssh/id_ed25519 (никому не отдавать)
+public key — ~/.ssh/id_ed25519.pub (можно копировать на серверы)
+-C "sre-lab" — просто комментарий (метка), чтобы отличать ключи
+После команды спросит passphrase (пароль на сам ключ) — можно задать или оставить пустым в lab.
+
+ssh-copy-id user@host
+Копирует ваш public key на сервер в:
+
+~user/.ssh/authorized_keys
+
+После этого можно входить:
+
+
+ssh user@host
+по ключу, без пароля пользователя (если на сервере разрешён PubkeyAuthentication).
+
+По сути это удобная замена ручному: «добавь строку из .pub в authorized_keys и поправь права на .ssh».
+
 ```
 
 ### 2.8 Диски и LVM (обзор)
