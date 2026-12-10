@@ -754,9 +754,10 @@ sudo aureport --file --summary
 1. Создайте ВМ Ubuntu 24.04 (см. модуль 3).
 2. Обновите систему, создайте пользователя с sudo.
 3. Отключите password SSH (ключи), смените порт опционально.
-4. Настройте `ufw`: разрешите SSH/HTTP/HTTPS.
-5. Включите `unattended-upgrades` или политику обновлений.
-6. Задокументируйте шаги в `lab-journal.md`.
+4. ssh-keygen -t ed25519 -C "sre-lab" "Windows-host"
+5. Настройте `ufw`: разрешите SSH/HTTP/HTTPS.
+6. Включите `unattended-upgrades` или политику обновлений.
+7. Задокументируйте шаги в `lab-journal.md`.
 
 ### Lab 1.2 — Диагностика «тормозов»
 
